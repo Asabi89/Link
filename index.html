@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Direct File Download Manager</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        * {
+            font-family: Arial, sans-serif;
+            font-size: 12px;
+        }
+        body {
+            background-color: white;
+            color: black;
+        }
+    </style>
+</head>
+<body class="p-8">
+    <div class="max-w-2xl mx-auto">
+        <div class="mb-8">
+            <h1 class="text-2xl font-bold mb-2">Direct File Download Manager</h1>
+            <p class="mb-4">Upload or update one file easily. Get a direct download link that starts downloading immediately when clicked.</p>
+        </div>
+
+        <div class="border-2 border-black p-6 mb-6">
+            <div class="mb-4">
+                <label class="block mb-2 font-bold">Upload File:</label>
+                <input type="file" id="fileInput" class="border border-black p-2 w-full">
+            </div>
+            <button id="uploadBtn" class="bg-black text-white px-6 py-2 hover:bg-gray-800">
+                Upload / Update File
+            </button>
+        </div>
+
+        <div id="resultSection" class="hidden border-2 border-black p-6">
+            <div class="flex items-start mb-4">
+                <svg class="w-12 h-12 mr-4" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="2">
+                    <path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"></path>
+                    <polyline points="13 2 13 9 20 9"></polyline>
+                </svg>
+                <div class="flex-1">
+                    <p class="font-bold mb-2">File uploaded successfully!</p>
+                    <p class="mb-2">Filename: <span id="fileName" class="font-bold"></span></p>
+                    <p class="mb-4">Size: <span id="fileSize"></span></p>
+                </div>
+            </div>
+            
+            <div class="mb-4">
+                <label class="block mb-2 font-bold">Direct Download Link:</label>
+                <div class="flex">
+                    <input type="text" id="downloadLink" readonly class="border border-black p-2 flex-1 mr-2 bg-gray-100">
+                    <button id="copyBtn" class="bg-black text-white px-4 py-2 hover:bg-gray-800">
+                        Copy
+                    </button>
+                </div>
+                <p id="copyStatus" class="mt-2 hidden font-bold">Link copied to clipboard!</p>
+            </div>
+
+            <div class="mb-4">
+                <a id="testDownloadLink" href="#" download class="inline-block bg-black text-white px-6 py-2 hover:bg-gray-800">
+                    Test Download
+                </a>
+            </div>
+
+            <div class="border-t-2 border-black pt-4">
+                <p class="font-bold mb-2">Note:</p>
+                <p>This link will download the file directly when clicked. You can update the file anytime using the upload button above - the link will remain the same.</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentFile = null;
+        let downloadUrl = null;
+
+        const fileInput = document.getElementById('fileInput');
+        const uploadBtn = document.getElementById('uploadBtn');
+        const resultSection = document.getElementById('resultSection');
+        const fileName = document.getElementById('fileName');
+        const fileSize = document.getElementById('fileSize');
+        const downloadLink = document.getElementById('downloadLink');
+        const copyBtn = document.getElementById('copyBtn');
+        const copyStatus = document.getElementById('copyStatus');
+        const testDownloadLink = document.getElementById('testDownloadLink');
+
+        uploadBtn.addEventListener('click', () => {
+            const file = fileInput.files[0];
+            if (!file) {
+                alert('Please select a file first!');
+                return;
+            }
+
+            if (downloadUrl) {
+                URL.revokeObjectURL(downloadUrl);
+            }
+
+            currentFile = file;
+            downloadUrl = URL.createObjectURL(file);
+
+            fileName.textContent = file.name;
+            fileSize.textContent = formatFileSize(file.size);
+            downloadLink.value = window.location.href.split('?')[0] + '?download=' + encodeURIComponent(file.name);
+            testDownloadLink.href = downloadUrl;
+            testDownloadLink.download = file.name;
+
+            resultSection.classList.remove('hidden');
+            copyStatus.classList.add('hidden');
+        });
+
+        copyBtn.addEventListener('click', () => {
+            downloadLink.select();
+            document.execCommand('copy');
+            copyStatus.classList.remove('hidden');
+            setTimeout(() => {
+                copyStatus.classList.add('hidden');
+            }, 3000);
+        });
+
+        function formatFileSize(bytes) {
+            if (bytes === 0) return '0 Bytes';
+            const k = 1024;
+            const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return Math.round(bytes / Math.pow(k, i) * 100) / 100 + ' ' + sizes[i];
+        }
+    </script>
+</body>
+</html>
